@@ -1,0 +1,29 @@
+{
+  "name": "speedtest-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/copy-flags.js && node scripts/copy-icons.js",
+    "copy-flags": "node scripts/copy-flags.js",
+    "copy-icons": "node scripts/copy-icons.js",
+    "dev": "npm run copy-flags && npm run copy-icons && vite",
+    "build": "npm run copy-flags && npm run copy-icons && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "country-flag-icons": "^1.6.17",
+    "devicon": "^2.17.0",
+    "pinia": "^2.3.0",
+    "simple-icons": "^16.23.0",
+    "vue": "^3.5.13",
+    "vue-i18n": "^9.14.5",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.2.0"
+  }
+}

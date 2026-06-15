@@ -1,0 +1,7 @@
+data/
+.git/
+docs/
+nginx/
+*.md
+.env
+.env.*

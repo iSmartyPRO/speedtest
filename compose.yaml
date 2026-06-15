@@ -1,0 +1,37 @@
+services:
+  speedtest:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: speedtest
+    restart: unless-stopped
+    expose:
+      - "${SERVER_PORT:-8080}"
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      STATIC_DIR: /app/web
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DATABASE_HOST}:${DATABASE_PORT}/${POSTGRES_DB}?sslmode=disable
+      REDIS_URL: redis://127.0.0.1:6379/0
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-168h}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@speedtest.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-1m}
+      WHATSAPP_GW_URL: ${WHATSAPP_GW_URL:-}
+      WHATSAPP_GW_API_KEY: ${WHATSAPP_GW_API_KEY:-}
+      IPERF_HOST: 127.0.0.1
+      IPERF_PORT: "5201"
+      GEOIP_DB_PATH: ${GEOIP_DB_PATH:-/app/data/geoip/GeoLite2-Country.mmdb}
+      ICONS_DIR: ${ICONS_DIR:-/data/icons}
+    volumes:
+      - ./data/redis:/data/redis
+      - ./data/icons:/data/icons
+    networks:
+      - docker-lan
+
+networks:
+  docker-lan:
+    external: true
