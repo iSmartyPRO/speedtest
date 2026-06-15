@@ -222,12 +222,12 @@ async function runTest() {
 
 const downloadDisplay = computed(() => {
   if (phase.value === 'download') return liveDownload.value
-  if (phase.value === 'done' && testStats.value) return testStats.value.download.overall
+  if (phase.value === 'done' && testStats.value) return testStats.value.download.avg
   return results.value.download_mbps
 })
 const uploadDisplay = computed(() => {
   if (phase.value === 'upload') return liveUpload.value
-  if (phase.value === 'done' && testStats.value) return testStats.value.upload.overall
+  if (phase.value === 'done' && testStats.value) return testStats.value.upload.avg
   return results.value.upload_mbps
 })
 </script>

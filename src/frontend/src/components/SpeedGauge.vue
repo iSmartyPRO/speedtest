@@ -46,6 +46,10 @@ function nextScale(current: number, value: number) {
   return max
 }
 
+function scaleForValue(value: number) {
+  return value > 0 ? nextScale(initialScale(), value) : initialScale()
+}
+
 function animate() {
   const target = props.value
   const diff = target - displayValue.value
@@ -73,24 +77,30 @@ function startLoop() {
   rafId = requestAnimationFrame(animate)
 }
 
-watch(() => props.value, () => {
-  if (props.active) startLoop()
-  else displayValue.value = props.value
+watch(() => props.value, (val) => {
+  if (props.active) {
+    startLoop()
+  } else {
+    displayValue.value = val
+    if (val > 0) {
+      scaleMax.value = scaleForValue(val)
+    }
+  }
 })
 
 watch(() => props.active, (isActive) => {
   if (isActive) {
-    scaleMax.value = nextScale(initialScale(), props.value)
+    scaleMax.value = scaleForValue(props.value)
     startLoop()
-  } else if (props.idle) {
+  } else {
     cancelAnimationFrame(rafId)
-    scaleMax.value = initialScale()
     displayValue.value = props.value
+    scaleMax.value = scaleForValue(props.value)
   }
 }, { immediate: true })
 
 watch(() => props.idle, (isIdle) => {
-  if (isIdle && !props.active) {
+  if (isIdle && !props.active && props.value <= 0) {
     scaleMax.value = initialScale()
   }
 })

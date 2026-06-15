@@ -24,9 +24,21 @@ func SecurityHeaders() fiber.Handler {
 	}
 }
 
+func isSpeedTestProbe(path string) bool {
+	switch path {
+	case "/api/v1/speedtest/download", "/api/v1/speedtest/upload", "/api/v1/speedtest/ping":
+		return true
+	default:
+		return false
+	}
+}
+
 func RateLimit(cfg *config.Config, redis *repository.RedisRepository) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		key := c.IP() + ":" + c.Path()
+		if isSpeedTestProbe(c.Path()) {
+			return c.Next()
+		}
+		key := ClientIP(c) + ":" + c.Path()
 		allowed, err := redis.RateLimit(c.Context(), key, cfg.RateLimitMax, cfg.RateLimitWindow)
 		if err != nil || !allowed {
 			return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{"error": "rate limit exceeded"})
