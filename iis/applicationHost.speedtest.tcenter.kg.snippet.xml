@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fragment for %windir%\System32\inetsrv\config\applicationHost.config
+  Domain: speedtest.tcenter.kg
+
+  Merge the <rewrite><allowedServerVariables> block into the global <system.webServer> section.
+  Add the <site> block inside <sites> (adjust id and physicalPath).
+
+  SSL certificate: bind in IIS Manager or via:
+    netsh http add sslcert ipport=0.0.0.0:443 certhash=<thumbprint> appid={<guid>}
+
+  After changes:
+    iisreset /noforce
+    or: appcmd recycle apppool /apppool.name:"speedtest.tcenter.kg"
+-->
+
+<!-- 1) Global: allow rewrite server variables used by web.config -->
+<rewrite>
+  <allowedServerVariables>
+    <add name="HTTP_X_ORIGINAL_ACCEPT_ENCODING" />
+    <add name="HTTP_ACCEPT_ENCODING" />
+    <add name="HTTP_X_FORWARDED_PROTO" />
+    <add name="HTTP_X_FORWARDED_HOST" />
+    <add name="HTTP_X_REAL_IP" />
+    <add name="HTTP_X_FORWARDED_FOR" />
+  </allowedServerVariables>
+</rewrite>
+
+<!-- 2) Site definition -->
+<site name="speedtest.tcenter.kg" id="100" autoStart="true">
+  <bindings>
+    <binding protocol="http" bindingInformation="*:80:speedtest.tcenter.kg" />
+    <binding protocol="https" bindingInformation="*:443:speedtest.tcenter.kg" sslFlags="1" />
+  </bindings>
+  <limits maxAllowedContentLength="52428800" />
+  <application path="/" applicationPool="speedtest.tcenter.kg">
+    <virtualDirectory path="/" physicalPath="C:\inetpub\speedtest.tcenter.kg" />
+  </application>
+</site>
+
+<!-- 3) Application pool -->
+<add name="speedtest.tcenter.kg"
+     managedRuntimeVersion=""
+     startMode="AlwaysRunning"
+     processModel="identityType=ApplicationPoolIdentity" />
