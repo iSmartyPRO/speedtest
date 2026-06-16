@@ -35,6 +35,6 @@ RUN chmod +x /entrypoint.sh \
 
 VOLUME /data/redis /data/icons
 
-EXPOSE 8080
+# Listening port is set at runtime via SERVER_PORT (see compose / .env).
 
 ENTRYPOINT ["/entrypoint.sh"]

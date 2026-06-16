@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Extended IIS config with custom proxy headers and compression handling.
+  Requires allowedServerVariables in applicationHost.config
+  (see applicationHost.speedtest.tcenter.kg.snippet.xml).
+
+  Use speedtest.tcenter.kg.web.config (simplified) first.
+  Switch to this file only after allowedServerVariables are configured.
+-->
+<configuration>
+  <system.webServer>
+    <proxy enabled="true"
+           preserveHostHeader="true"
+           reverseRewriteHostInResponseHeaders="false"
+           responseBufferLimit="0" />
+
+    <security>
+      <requestFiltering>
+        <requestLimits maxAllowedContentLength="52428800" />
+      </requestFiltering>
+    </security>
+
+    <httpProtocol>
+      <customHeaders>
+        <add name="X-Content-Type-Options" value="nosniff" />
+        <add name="X-Frame-Options" value="DENY" />
+        <add name="X-XSS-Protection" value="1; mode=block" />
+        <add name="Referrer-Policy" value="strict-origin-when-cross-origin" />
+      </customHeaders>
+    </httpProtocol>
+
+    <urlCompression doStaticCompression="true" doDynamicCompression="true" />
+
+    <rewrite>
+      <rules>
+        <rule name="HTTP to HTTPS redirect" stopProcessing="true">
+          <match url="(.*)" />
+          <conditions logicalGrouping="MatchAll">
+            <add input="{HTTPS}" pattern="off" ignoreCase="true" />
+          </conditions>
+          <action type="Redirect"
+                  url="https://{HTTP_HOST}/{R:1}"
+                  redirectType="Permanent" />
+        </rule>
+
+        <rule name="ReverseProxyToSpeedtest" stopProcessing="true">
+          <match url="(.*)" />
+          <action type="Rewrite"
+                  url="http://192.168.120.2:8095/{R:1}" />
+          <serverVariables>
+            <set name="HTTP_X_ORIGINAL_ACCEPT_ENCODING" value="{HTTP_ACCEPT_ENCODING}" />
+            <set name="HTTP_ACCEPT_ENCODING" value="" />
+            <set name="HTTP_X_FORWARDED_PROTO" value="https" />
+            <set name="HTTP_X_FORWARDED_HOST" value="{HTTP_HOST}" />
+            <set name="HTTP_X_REAL_IP" value="{REMOTE_ADDR}" />
+            <set name="HTTP_X_FORWARDED_FOR" value="{REMOTE_ADDR}" />
+          </serverVariables>
+        </rule>
+      </rules>
+
+      <outboundRules>
+        <rule name="RestoreAcceptEncoding" preCondition="NeedsRestoringAcceptEncoding">
+          <match serverVariable="HTTP_ACCEPT_ENCODING" pattern=".*" />
+          <action type="Rewrite" value="{HTTP_X_ORIGINAL_ACCEPT_ENCODING}" />
+        </rule>
+        <preConditions>
+          <preCondition name="NeedsRestoringAcceptEncoding">
+            <add input="{HTTP_X_ORIGINAL_ACCEPT_ENCODING}" pattern=".+" />
+          </preCondition>
+        </preConditions>
+      </outboundRules>
+    </rewrite>
+  </system.webServer>
+</configuration>
